@@ -31,6 +31,25 @@ async fn draw_test_with_reports(
     assert_eq!(report.devices.num_allocated, 1);
     assert_eq!(report.queues.num_allocated, 1);
 
+    let render_bundle = ctx
+        .device
+        .create_render_bundle_encoder(&wgpu::RenderBundleEncoderDescriptor {
+            color_formats: &[Some(wgpu::TextureFormat::Rgba8Unorm)],
+            sample_count: 1,
+            ..Default::default()
+        })
+        .finish(&wgpu::RenderBundleDescriptor::default());
+
+    let global_report = ctx.instance.generate_report().unwrap();
+    let report = global_report.hub_report();
+    assert_eq!(report.render_bundles.num_allocated, 1);
+
+    drop(render_bundle);
+
+    let global_report = ctx.instance.generate_report().unwrap();
+    let report = global_report.hub_report();
+    assert_eq!(report.render_bundles.num_allocated, 0);
+
     let shader = ctx
         .device
         .create_shader_module(wgpu::include_wgsl!("./vertex_indices/draw.vert.wgsl"));
